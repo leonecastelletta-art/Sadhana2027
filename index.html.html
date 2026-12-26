@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Disciplina del Guerriero 2027</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #171f27;
+      --surface-2: #1f2a35;
+      --border: #2a3947;
+      --text: #e7eef5;
+      --muted: #93a6b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 20, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-wrap h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .title-wrap p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .habit-row:last-child { margin-bottom: 0; }
+
+    .habit-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .habit-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .habit-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .checks {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .check-btn {
+      min-width: 40px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .check-btn.done {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .yama-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .yama-box strong { color: var(--accent); }
+
+    .btn {
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    input[type="date"], textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 70px;
+      resize: vertical;
+      margin-top: 8px;
+    }
+
+    .breath-circle {
+      width: 120px;
+      height: 120px;
+      margin: 16px auto;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: var(--accent-soft);
+      font-weight: 700;
+      transition: transform 4s ease-in-out;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    svg { width: 100%; height: auto; display: block; }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 20, 25, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+      z-index: 30;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    nav button.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>Disciplina del Guerriero 2027</h1>
+      <p id="today-label"></p>
+    </div>
+    <div class="badge" id="save-badge">Salvato in locale</div>
+  </header>
+
+  <main>
+    <!-- TAB 1: OGGI -->
+    <section id="tab-oggi" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Progresso di oggi</h2>
+          <span id="daily-pct" style="font-weight:800;color:var(--accent);">0%</span>
+        </div>
+        <div class="progress-bar"><div id="daily-bar" class="progress-fill"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Yoga & Meditazione</h2>
+          <span class="sub">2× ciascuno</span>
+        </div>
+        <div id="list-sadhana"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Tecniche Quotidiane</h2>
+          <span class="sub">Ananda Marga</span>
+        </div>
+        <div id="list-tecniche"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Pilastri del Guerriero</h2>
+          <span class="sub">Corpo & mente</span>
+        </div>
+        <div id="list-pilastri"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Focus Settimanale Yama & Niyama</h2>
+          <span class="sub" id="week-label"></span>
+        </div>
+        <div class="yama-box" id="yama-box"></div>
+        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+          <button class="check-btn" id="btn-yama-check" onclick="toggleYama()">Praticato oggi</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nota del giorno</h2>
+        <textarea id="daily-note" placeholder="Come è andata la disciplina oggi?" oninput="saveNote(this.value)"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 2: 16 PUNTI -->
+    <section id="tab-punti" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>16 Punti — Giornalieri</h2>
+          <span class="sub">1–7, 9–14</span>
+        </div>
+        <div id="list-punti-daily"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>16 Punti — Settimanali / Periodici</h2>
+          <span class="sub">8, 15, 16 (C.S.D.K.)</span>
+        </div>
+        <div id="list-punti-weekly"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANDAMENTO -->
+    <section id="tab-andamento" class="tab-panel">
+      <div class="card">
+        <h2>Giorni puliti</h2>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="stat-box">
+            <div class="stat-num" id="days-smoke">0</div>
+            <div class="sub">Senza fumo</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="days-social">0</div>
+            <div class="sub">Senza social</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="date-row">
+            <span class="sub">Inizio senza fumo</span>
+            <input type="date" id="start-smoke" onchange="setStartDate('smoke', this.value)" />
+          </div>
+          <div class="date-row">
+            <span class="sub">Inizio senza social</span>
+            <input type="date" id="start-social" onchange="setStartDate('social', this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Andamento ultimi 7 giorni</h2>
+          <span class="sub">% completamento</span>
+        </div>
+        <div id="chart-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Storico giorni (sola lettura)</h2>
+          <span class="sub">Consulta spunte e note</span>
+        </div>
+        <div class="date-row">
+          <span class="sub">Scegli una data</span>
+          <input type="date" id="history-date" onchange="renderHistory(this.value)" />
+        </div>
+        <div id="history-view" class="sub" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STRUMENTI -->
+    <section id="tab-strumenti" class="tab-panel">
+      <div class="card">
+        <h2>Respirazione 4-4-4</h2>
+        <p class="sub">Per superare un impulso o ritrovare centratura.</p>
+        <div class="breath-circle" id="breath-circle">
+          <span id="breath-phase">Pronto</span>
+          <span id="breath-sec" class="sub">4s</span>
+        </div>
+        <div style="text-align:center;">
+          <button class="btn" id="btn-breath" onclick="toggleBreath()">Avvia</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Backup & Ripristino Dati</h2>
+        <p class="sub">Esporta un file JSON per salvare una copia sicura dei tuoi progressi.</p>
+        <div class="btn-row">
+          <button class="btn" onclick="exportData()">Esporta Backup JSON</button>
+          <button class="btn-outline" onclick="document.getElementById('import-file').click()">Importa JSON</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+          <button class="btn-danger" onclick="resetToday()">Azzera solo oggi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="switchTab('oggi', this)">Oggi</button>
+    <button onclick="switchTab('punti', this)">16 Punti</button>
+    <button onclick="switchTab('andamento', this)">Andamento</button>
+    <button onclick="switchTab('strumenti', this)">Strumenti</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "disciplina_guerriero_2027_v2";
+
+    const YAMA_NIYAMA = [
+      { yama: "Ahimsa (Non violenza)", niyama: "Shaoca (Purezza)", desc: "Gentilezza verso te stesso e gli altri, pulizia fisica e mentale." },
+      { yama: "Satya (Verità)", niyama: "Santosha (Appagamento)", desc: "Parole e azioni sincere con serenità verso il presente." },
+      { yama: "Asteya (Non rubare)", niyama: "Tapah (Autodisciplina)", desc: "Rispetto del tempo e delle risorse altrui, costanza nella pratica." },
+      { yama: "Brahmacharya (Equilibrio)", niyama: "Svadhyaya (Studio)", desc: "Energia orientata all'ideale, auto-osservazione e lettura spirituale." },
+      { yama: "Aparigraha (Non accumulo)", niyama: "Ishvara Pranidhana (Dedizione)", desc: "Semplicità, distacco dal superfluo e affidamento al Supremo." }
+    ];
+
+    const SADHANA_ITEMS = [
+      { id: "yoga", title: "Yoga / Asana", meta: "Corpo ed energia", labels: ["Mattina", "Sera"] },
+      { id: "med", title: "Meditazione", meta: "Sadhana interiore", labels: ["Mattina", "Sera"] }
+    ];
+
+    const TECNICHE_ITEMS = [
+      { id: "kirtan", title: "Kirtan", meta: "1 volta al giorno", labels: ["Fatto"] },
+      { id: "gurumantra", title: "Guru Mantra", meta: "1 volta al giorno", labels: ["Fatto"] },
+      { id: "chakra", title: "Chakra Sodhana", meta: "2 volte al giorno", labels: ["1", "2"] },
+      { id: "gurupuja", title: "Guru Puja", meta: "2 volte al giorno", labels: ["1", "2"] }
+    ];
+
+    const PILASTRI_ITEMS = [
+      { id: "sattvico", title: "Cibo Sattvico", meta: "Alimentazione pulita", labels: ["Fatto"] },
+      { id: "allenamento", title: "Palestra / Corsa", meta: "Allenamento fisico", labels: ["Fatto"] },
+      { id: "nosmoke", title: "Zero Fumo", meta: "Giorno pulito", labels: ["Fatto"] },
+      { id: "nosocial", title: "Zero Social", meta: "Mente libera", labels: ["Fatto"] }
+    ];
+
+    const PUNTI_DAILY = [
+      { id: "p1", title: "1. Pulizia dopo minzione", meta: "Usare acqua" },
+      { id: "p2", title: "2. Igiene intima", meta: "Cura quotidiana" },
+      { id: "p3", title: "3. Peli ghiandolari", meta: "Non radere, curare" },
+      { id: "p4", title: "4. Biancheria contenitiva", meta: "Langota / supporto" },
+      { id: "p5", title: "5. Vyapaka Shaoca", meta: "Mezzo bagno prima di pratiche/pasti" },
+      { id: "p6", title: "6. Bagno completo", meta: "Purificazione quotidiana" },
+      { id: "p7", title: "7. Cibo sattvico", meta: "Sincronizzato con Oggi" },
+      { id: "p9", title: "9. Sadhana regolare", meta: "Sincronizzato con Oggi" },
+      { id: "p10", title: "10. Fedeltà all'Ista", meta: "Coerenza con l'ideale" },
+      { id: "p11", title: "11. Ideologia", meta: "Saldezza nei valori" },
+      { id: "p12", title: "12. Parama Purusha", meta: "Connessione al Supremo" },
+      { id: "p13", title: "13. Yama e Niyama", meta: "Sincronizzato con Oggi" },
+      { id: "p14", title: "14. Voti e impegni", meta: "Ricordo costante" }
+    ];
+
+    const PUNTI_WEEKLY = [
+      { id: "w8", title: "8. Digiuno (Upavasa / Ekadashi)", meta: "Periodico" },
+      { id: "w15", title: "15. Dharma Cakra", meta: "Meditazione collettiva" },
+      { id: "wc", title: "16a. Conduct rules (C)", meta: "C.S.D.K." },
+      { id: "ws", title: "16b. Seminar (S)", meta: "C.S.D.K." },
+      { id: "wd", title: "16c. Duty (D)", meta: "C.S.D.K." },
+      { id: "wk", title: "16d. Kiirtana (K)", meta: "C.S.D.K." }
+    ];
+
+    function localDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function todayKey() {
+      return localDateKey(new Date());
+    }
+
+    function weekKey() {
+      const d = new Date();
+      const firstJan = new Date(d.getFullYear(), 0, 1);
+      const week = Math.ceil((((d - firstJan) / 86400000) + firstJan.getDay() + 1) / 7);
+      return `${d.getFullYear()}-W${week}`;
+    }
+
+    let activeDayKey = todayKey();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { days: {}, weeks: {}, startDates: { smoke: todayKey(), social: todayKey() } };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById("save-badge");
+        badge.textContent = "Salvato alle " + new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        document.getElementById("save-badge").textContent = "Errore salvataggio";
+      }
+    }
+
+    function getDay(key = todayKey()) {
+      if (!state.days[key]) state.days[key] = { checks: {}, note: "" };
+      return state.days[key];
+    }
+
+    function getWeek() {
+      const wk = weekKey();
+      if (!state.weeks[wk]) state.weeks[wk] = {};
+      return state.weeks[wk];
+    }
+
+    function toggleCheck(key) {
+      const d = getDay();
+      d.checks[key] = !d.checks[key];
+      saveState();
+      render();
+    }
+
+    function toggleWeekly(key) {
+      const w = getWeek();
+      w[key] = !w[key];
+      saveState();
+      render();
+    }
+
+    function toggleYama() {
+      toggleCheck("yama");
+    }
+
+    function saveNote(val) {
+      getDay().note = val;
+      saveState();
+    }
+
+    function setStartDate(type, val) {
+      state.startDates[type] = val;
+      saveState();
+      renderStats();
+    }
+
+    function renderGroup(containerId, items) {
+      const el = document.getElementById(containerId);
+      const d = getDay();
+      el.innerHTML = items.map(item => `
+        <div class="habit-row">
+          <div class="habit-info">
+            <span class="habit-title">${item.title}</span>
+            <span class="habit-meta">${item.meta}</span>
+          </div>
+          <div class="checks">
+            ${item.labels.map((lbl, idx) => {
+              const k = `${item.id}_${idx}`;
+              const done = !!d.checks[k];
+              return `<button class="check-btn ${done ? 'done' : ''}" onclick="toggleCheck('${k}')">${lbl}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function calcDayPct(dayObj) {
+      const keys = [
+        "yoga_0","yoga_1","med_0","med_1",
+        "kirtan_0","gurumantra_0","chakra_0","chakra_1","gurupuja_0","gurupuja_1",
+        "sattvico_0","allenamento_0","nosmoke_0","nosocial_0","yama"
+      ];
+      const done = keys.filter(k => dayObj.checks && dayObj.checks[k]).length;
+      return Math.round((done / keys.length) * 100);
+    }
+
+    function renderHistory(dateStr) {
+      const box = document.getElementById("history-view");
+      if (!box) return;
+      const key = dateStr || todayKey();
+      const input = document.getElementById("history-date");
+      if (input && !input.value) input.value = key;
+
+      const dayObj = state.days[key];
+      if (!dayObj || (!Object.keys(dayObj.checks || {}).length && !dayObj.note)) {
+        box.innerHTML = `<div class="sub">Nessun dato registrato per il <strong>${key}</strong>.</div>`;
+        return;
+      }
+
+      const pct = calcDayPct(dayObj);
+      const allItems = [
+        ["yoga_0", "Yoga (Mattina)"], ["yoga_1", "Yoga (Sera)"],
+        ["med_0", "Meditazione (Mattina)"], ["med_1", "Meditazione (Sera)"],
+        ["kirtan_0", "Kirtan"], ["gurumantra_0", "Guru Mantra"],
+        ["chakra_0", "Chakra Sodhana (1)"], ["chakra_1", "Chakra Sodhana (2)"],
+        ["gurupuja_0", "Guru Puja (1)"], ["gurupuja_1", "Guru Puja (2)"],
+        ["sattvico_0", "Cibo Sattvico"], ["allenamento_0", "Palestra / Corsa"],
+        ["nosmoke_0", "Zero Fumo"], ["nosocial_0", "Zero Social"],
+        ["yama", "Yama & Niyama"]
+      ];
+
+      const rows = allItems.map(([k, label]) => {
+        const done = !!(dayObj.checks && dayObj.checks[k]);
+        return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+          <span>${label}</span>
+          <span style="color:${done ? 'var(--green)' : 'var(--muted)'};font-weight:700;">${done ? '✓' : '—'}</span>
+        </div>`;
+      }).join("");
+
+      const noteHtml = dayObj.note
+        ? `<div style="margin-top:10px;padding:8px 10px;background:var(--surface-2);border-radius:8px;color:var(--text);"><strong>Nota:</strong> ${dayObj.note}</div>`
+        : "";
+
+      box.innerHTML = `
+        <div style="margin-bottom:8px;color:var(--text);">
+          <strong>${key}</strong> — Completamento: <strong style="color:var(--accent);">${pct}%</strong>
+        </div>
+        ${rows}
+        ${noteHtml}
+      `;
+    }
+
+    function renderStats() {
+      const calcDays = (dateStr) => {
+        if (!dateStr) return 0;
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const now = new Date();
+        const start = new Date(y, m - 1, d);
+        const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.max(0, Math.floor((todayMidnight - start) / 86400000));
+      };
+      document.getElementById("days-smoke").textContent = calcDays(state.startDates.smoke);
+      document.getElementById("days-social").textContent = calcDays(state.startDates.social);
+      document.getElementById("start-smoke").value = state.startDates.smoke || "";
+      document.getElementById("start-social").value = state.startDates.social || "";
+
+      const points = [];
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const k = localDateKey(dt);
+        const lbl = dt.toLocaleDateString("it-IT", { weekday: "short" });
+        const pct = state.days[k] ? calcDayPct(state.days[k]) : 0;
+        points.push({ lbl, pct });
+      }
+
+      const W = 320, H = 130, pad = 24;
+      const stepX = (W - pad * 2) / 6;
+      const coords = points.map((p, i) => [pad + i * stepX, H - pad - (p.pct / 100) * (H - pad * 2)]);
+      const poly = coords.map(c => c.join(",")).join(" ");
+
+      document.getElementById("chart-container").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#2a3947" />
+          <polyline fill="none" stroke="#f59e0b" stroke-width="3" points="${poly}" />
+          ${coords.map((c, i) => `
+            <circle cx="${c[0]}" cy="${c[1]}" r="4" fill="#10b981" />
+            <text x="${c[0]}" y="${H - 6}" text-anchor="middle" fill="#93a6b8" font-size="10">${points[i].lbl}</text>
+            <text x="${c[0]}" y="${c[1] - 8}" text-anchor="middle" fill="#e7eef5" font-size="9">${points[i].pct}%</text>
+          `).join("")}
+        </svg>
+      `;
+
+      renderHistory(document.getElementById("history-date")?.value || todayKey());
+    }
+
+    function render() {
+      activeDayKey = todayKey();
+      const now = new Date();
+      document.getElementById("today-label").textContent = now.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+      renderGroup("list-sadhana", SADHANA_ITEMS);
+      renderGroup("list-tecniche", TECNICHE_ITEMS);
+      renderGroup("list-pilastri", PILASTRI_ITEMS);
+
+      const d = getDay();
+      const pct = calcDayPct(d);
+      document.getElementById("daily-pct").textContent = pct + "%";
+      document.getElementById("daily-bar").style.width = pct + "%";
+      document.getElementById("daily-note").value = d.note || "";
+
+      const wkNum = parseInt(weekKey().split("-W")[1], 10);
+      const pair = YAMA_NIYAMA[(wkNum - 1) % YAMA_NIYAMA.length];
+      document.getElementById("week-label").textContent = `Settimana ${(wkNum - 1) % 5 + 1}/5`;
+      document.getElementById("yama-box").innerHTML = `<strong>${pair.yama}</strong> + <strong>${pair.niyama}</strong><div class="sub" style="margin-top:4px;color:var(--text);">${pair.desc}</div>`;
+      const yamaBtn = document.getElementById("btn-yama-check");
+      yamaBtn.classList.toggle("done", !!d.checks["yama"]);
+      yamaBtn.textContent = d.checks["yama"] ? "Praticato oggi ✓" : "Segna praticato";
+
+      document.getElementById("list-punti-daily").innerHTML = PUNTI_DAILY.map(p => {
+        let done = !!d.checks[p.id];
+        if (p.id === "p7") done = !!d.checks["sattvico_0"];
+        if (p.id === "p9") done = !!d.checks["med_0"] && !!d.checks["med_1"];
+        if (p.id === "p13") done = !!d.checks["yama"];
+        const action = p.id === "p7" ? "sattvico_0" : (p.id === "p13" ? "yama" : p.id);
+        return `
+          <div class="habit-row">
+            <div class="habit-info">
+              <span class="habit-title">${p.title}</span>
+              <span class="habit-meta">${p.meta}</span>
+            </div>
+            <button class="check-btn ${done ? 'done' : ''}" onclick="${p.id === 'p9' ? '' : `toggleCheck('${action}')`}">${done ? '✓' : 'Fatto'}</button>
+          </div>
+        `;
+      }).join("");
+
+      const w = getWeek();
+      document.getElementById("list-punti-weekly").innerHTML = PUNTI_WEEKLY.map(p => {
+        const done = !!w[p.id];
+        return `
+          <div class="habit-row">
+            <div class="habit-info">
+              <span class="habit-title">${p.title}</span>
+              <span class="habit-meta">${p.meta}</span>
+            </div>
+            <button class="check-btn ${done ? 'done' : ''}" onclick="toggleWeekly('${p.id}')">${done ? '✓' : 'Fatto'}</button>
+          </div>
+        `;
+      }).join("");
+
+      renderStats();
+    }
+
+    function checkDayRollover() {
+      const current = todayKey();
+      if (current !== activeDayKey) {
+        render();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkDayRollover();
+    });
+    window.addEventListener("focus", checkDayRollover);
+    setInterval(checkDayRollover, 60000);
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+      checkDayRollover();
+    }
+
+    let breathTimer = null;
+    let breathStep = 0;
+    const breathPhases = [
+      { label: "Inspira", scale: 1.25 },
+      { label: "Trattieni", scale: 1.25 },
+      { label: "Espira", scale: 0.9 }
+    ];
+
+    function toggleBreath() {
+      const btn = document.getElementById("btn-breath");
+      const circle = document.getElementById("breath-circle");
+      const phaseEl = document.getElementById("breath-phase");
+      const secEl = document.getElementById("breath-sec");
+
+      if (breathTimer) {
+        clearInterval(breathTimer);
+        breathTimer = null;
+        btn.textContent = "Avvia";
+        phaseEl.textContent = "Pronto";
+        secEl.textContent = "4s";
+        circle.style.transform = "scale(1)";
+        return;
+      }
+
+      btn.textContent = "Ferma";
+      let count = 4;
+      breathStep = 0;
+      const tick = () => {
+        const p = breathPhases[breathStep];
+        phaseEl.textContent = p.label;
+        secEl.textContent = count + "s";
+        circle.style.transform = `scale(${p.scale})`;
+        count--;
+        if (count < 1) {
+          count = 4;
+          breathStep = (breathStep + 1) % breathPhases.length;
+        }
+      };
+      tick();
+      breathTimer = setInterval(tick, 1000);
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `guerriero-2027-backup-${todayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          saveState();
+          render();
+          alert("Backup importato con successo!");
+        } catch (err) {
+          alert("File JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToday() {
+      if (confirm("Vuoi azzerare tutte le spunte di oggi?")) {
+        state.days[todayKey()] = { checks: {}, note: "" };
+        saveState();
+        render();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
